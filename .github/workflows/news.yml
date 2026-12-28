@@ -33,4 +33,19 @@ jobs:
           root = ET.fromstring(get("https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=" + q))
           items = [(parsedate_to_datetime(i.findtext("pubDate")), i.findtext("title"), i.findtext("link"))
                    for i in root.iter("item")]
-          items.sort(reve
+          items.sort(reverse=True)
+          out = [{"time": t.isoformat(), "title": fa(title), "original": title, "link": link}
+                 for t, title, link in items[:25]]
+          if not out:
+              raise SystemExit("no news")
+          with open("news.json", "w", encoding="utf-8") as f:
+              json.dump(out, f, ensure_ascii=False, indent=1)
+          PY
+          python3 -I /tmp/news.py
+      - name: Save
+        run: |
+          git config user.name "news-bot"
+          git config user.email "news-bot@users.noreply.github.com"
+          git add news.json
+          git diff --cached --quiet || git commit -m "update news"
+          git push
