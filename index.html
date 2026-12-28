@@ -16,3 +16,27 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #444;padding:8p
 <tr><td>تقویت دلار</td><td>کاهشی</td></tr>
 <tr><td>جنگ، بحران مالی، تنش سیاسی</td><td>افزایشی</td></tr></table>
 <p>نزدیک زمان انتشار خبرهای مهم، نوسان شدید است.</p></te
+></template>
+<script>
+function loadNews(){
+ var box=document.getElementById('list');
+ fetch('https://raw.githubusercontent.com/amin5335/index.html/main/news.json?t='+Date.now())
+ .then(function(r){if(!r.ok)throw 0;return r.json()})
+ .then(function(a){box.textContent='';a.forEach(function(x){
+  var l=document.createElement('a'),d=document.createElement('small');
+  l.href=x.link;l.target='_blank';l.rel='noopener';l.textContent=x.title;
+  l.style.cssText='display:block;color:#eee;text-decoration:none;border-bottom:1px solid #333;padding:10px 0';
+  d.textContent=new Date(x.time).toLocaleString('fa-IR',{timeZone:'Asia/Tehran'});
+  d.style.marginTop='4px';l.appendChild(d);box.appendChild(l);});})
+ .catch(function(){box.textContent='خبرها هنوز آماده نیست یا اتصال برقرار نشد.'});
+}
+function show(t){
+ var v=document.getElementById('view');v.innerHTML='';
+ v.appendChild(document.getElementById('t-'+t).content.cloneNode(true));
+ v.querySelectorAll('script').forEach(function(o){var s=document.createElement('script');s.src=o.src;s.async=true;s.textContent=o.textContent;o.replaceWith(s);});
+ if(t==='news')loadNews();
+ document.querySelectorAll('button').forEach(function(b){b.className=b.dataset.t===t?'on':''});
+}
+document.querySelectorAll('button').forEach(function(b){b.onclick=function(){show(b.dataset.t)}});
+show('signal');
+</script></body></html>
