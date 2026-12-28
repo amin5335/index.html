@@ -1,0 +1,36 @@
+name: news
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "7,37 * * * *"
+permissions:
+  contents: write
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and translate
+        run: |
+          cat > /tmp/news.py <<'PY'
+          import json, urllib.request, urllib.parse, xml.etree.ElementTree as ET
+          from email.utils import parsedate_to_datetime
+
+          def get(url):
+              req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+              return urllib.request.urlopen(req, timeout=30).read()
+
+          def fa(text):
+              q = urllib.parse.urlencode({"client": "gtx", "sl": "en", "tl": "fa", "dt": "t", "q": text})
+              try:
+                  data = json.loads(get("https://translate.googleapis.com/translate_a/single?" + q))
+                  return "".join(part[0] for part in data[0])
+              except Exception as e:
+                  print("translate failed:", e)
+                  return text
+
+          q = urllib.parse.quote('("gold price" OR XAUUSD OR "Federal Reserve") when:2d')
+          root = ET.fromstring(get("https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=" + q))
+          items = [(parsedate_to_datetime(i.findtext("pubDate")), i.findtext("title"), i.findtext("link"))
+                   for i in root.iter("item")]
+          items.sort(reve
